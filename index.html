@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MotoVista Bike Sales</title>
+  <style>
+    :root {
+      --bg: #f4f6f1;
+      --surface: #ffffff;
+      --soft: #eef2ed;
+      --text: #1f2a32;
+      --muted: #66747c;
+      --line: #d9e1da;
+      --primary: #0f766e;
+      --primary-dark: #0a5d57;
+      --accent: #e7a734;
+      --coral: #d65a43;
+      --ink: #25323a;
+      --success: #287a53;
+      --shadow: 0 18px 48px rgba(31, 42, 50, 0.11);
+      --bike-color: #d65a43;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(90deg, rgba(217, 225, 218, 0.45) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(217, 225, 218, 0.45) 1px, transparent 1px),
+        var(--bg);
+      background-size: 34px 34px;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1240px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 44px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+
+    .eyebrow {
+      margin: 0 0 5px;
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 0;
+      font-size: clamp(30px, 5vw, 48px);
+      line-height: 1.04;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin-bottom: 0;
+      font-size: 20px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin-bottom: 0;
+      font-size: 17px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status-chip::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      margin-right: 8px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 0.38fr);
+      grid-template-areas:
+        "showroom deal"
+        "catalog deal"
+        "compare deal";
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .showroom-panel {
+      grid-area: showroom;
+    }
+
+    .catalog-panel {
+      grid-area: catalog;
+    }
+
+    .compare-panel {
+      grid-area: compare;
+    }
+
+    .deal-panel {
+      grid-area: deal;
+      position: sticky;
+      top: 18px;
+    }
+
+    .showroom {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(340px, 1.05fr);
+      gap: 20px;
+      align-items: center;
+    }
+
+    .showroom-copy p:last-child {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .showroom-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      border: 0;
+      border-radius: 8px;
+      padding: 0 16px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .button.primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .button.primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .button.secondary {
+      border: 1px solid var(--line);
+      background: var(--soft);
+      color: var(--text);
+    }
+
+    .button.ghost {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+    }
+
+    .button.small {
+      min-height: 38px;
+      padding: 0 12px;
+      font-size: 13px;
+    }
+
+    .hero-stage {
+      min-height: 260px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, #f7f8f2 0%, #e6eee9 58%, #f7ead1 100%);
+      position: relative;
+      overflow: hidden;
+      padding: 18px;
+    }
+
+    .stage-lines {
+      position: absolute;
+      inset: 18px;
+      background:
+        linear-gradient(90deg, transparent 0 16px, rgba(37, 50, 58, 0.08) 16px 17px),
+        linear-gradient(0deg, transparent 0 16px, rgba(37, 50, 58, 0.06) 16px 17px);
+      background-size: 34px 34px;
+      border-radius: 8px;
+    }
+
+    .moto-visual {
+      position: absolute;
+      left: 50%;
+      bottom: 24px;
+      width: min(390px, 86%);
+      height: 180px;
+      transform: translateX(-50%);
+    }
+
+    .wheel {
+      position: absolute;
+      bottom: 8px;
+      width: 84px;
+      height: 84px;
+      border: 10px solid var(--ink);
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: inset 0 0 0 8px #d5ddd8;
+    }
+
+    .wheel::after {
+      content: "";
+      position: absolute;
+      inset: 24px;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+
+    .wheel.back {
+      left: 18px;
+    }
+
+    .wheel.front {
+      right: 20px;
+    }
+
+    .fork {
+      position: absolute;
+      right: 94px;
+      bottom: 54px;
+      width: 9px;
+      height: 86px;
+      border-radius: 999px;
+      background: var(--ink);
+      transform: rotate(-19deg);
+      transform-origin: bottom;
+    }
+
+    .frame {
+      position: absolute;
+      left: 78px;
+      bottom: 62px;
+      width: 210px;
+      height: 74px;
+      border-bottom: 10px solid var(--ink);
+      border-left: 10px solid var(--ink);
+      transform: skewX(-23deg);
+    }
+
+    .tank {
+      position: absolute;
+      left: 142px;
+      bottom: 112px;
+      width: 118px;
+      height: 50px;
+      border-radius: 38px 44px 18px 28px;
+      background: var(--bike-color);
+      box-shadow: inset -20px -12px 0 rgba(0, 0, 0, 0.13);
+    }
+
+    .tank::after {
+      content: "";
+      position: absolute;
+      left: 22px;
+      top: 12px;
+      width: 38px;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .seat {
+      position: absolute;
+      left: 88px;
+      bottom: 144px;
+      width: 86px;
+      height: 17px;
+      border-radius: 999px;
+      background: var(--ink);
+      transform: rotate(-3deg);
+    }
+
+    .tail {
+      position: absolute;
+      left: 52px;
+      bottom: 129px;
+      width: 64px;
+      height: 26px;
+      border-radius: 18px 10px 4px 18px;
+      background: var(--bike-color);
+      transform: rotate(-7deg);
+    }
+
+    .handle {
+      position: absolute;
+      right: 42px;
+      bottom: 151px;
+      width: 72px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--ink);
+      transform: rotate(13deg);
+    }
+
+    .headlight {
+      position: absolute;
+      right: 20px;
+      bottom: 125px;
+      width: 32px;
+      height: 26px;
+      border-radius: 16px 6px 6px 16px;
+      background: var(--accent);
+    }
+
+    .stage-badge {
+      position: absolute;
+      left: 18px;
+      top: 18px;
+      display: grid;
+      gap: 3px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(10px);
+    }
+
+    .stage-badge span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .stage-badge strong {
+      font-size: 19px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1.15fr 0.8fr 0.8fr 0.8fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      padding: 0 12px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .bike-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .bike-card {
+      display: grid;
+      grid-template-rows: 150px 1fr;
+      min-height: 390px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .bike-card.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .mini-stage {
+      position: relative;
+      background:
+        linear-gradient(135deg, #eef3ef, #fff7e6);
+      overflow: hidden;
+    }
+
+    .mini-bike {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      width: 210px;
+      height: 92px;
+      transform: translateX(-50%);
+    }
+
+    .mini-wheel {
+      position: absolute;
+      bottom: 0;
+      width: 45px;
+      height: 45px;
+      border: 6px solid var(--ink);
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .mini-wheel.back {
+      left: 8px;
+    }
+
+    .mini-wheel.front {
+      right: 8px;
+    }
+
+    .mini-frame {
+      position: absolute;
+      left: 45px;
+      bottom: 28px;
+      width: 118px;
+      height: 40px;
+      border-bottom: 6px solid var(--ink);
+      border-left: 6px solid var(--ink);
+      transform: skewX(-22deg);
+    }
+
+    .mini-tank {
+      position: absolute;
+      left: 80px;
+      bottom: 57px;
+      width: 70px;
+      height: 30px;
+      border-radius: 22px 24px 10px 18px;
+      background: var(--mini-color);
+    }
+
+    .mini-seat {
+      position: absolute;
+      left: 48px;
+      bottom: 76px;
+      width: 50px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--ink);
+    }
+
+    .mini-handle {
+      position: absolute;
+      right: 16px;
+      bottom: 77px;
+      width: 38px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--ink);
+      transform: rotate(15deg);
+    }
+
+    .card-content {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 10px;
+      padding: 15px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .rating {
+      min-height: 28px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #fff4d8;
+      color: #6d4b00;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .spec-line {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .card-footer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .price {
+      font-size: 22px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .price small {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .quick-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .icon-button {
+      min-width: 38px;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .icon-button.active {
+      border-color: var(--primary);
+      background: #e3f5f2;
+      color: var(--primary-dark);
+    }
+
+    .deal-summary {
+      display: grid;
+      gap: 14px;
+    }
+
+    .selected-title {
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .selected-title h2 {
+      margin-bottom: 8px;
+      font-size: 24px;
+    }
+
+    .selected-title p {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .color-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      width: 34px;
+      height: 34px;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px var(--line);
+    }
+
+    .swatch.active {
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.24);
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .spec-box {
+      min-height: 78px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--soft);
+    }
+
+    .spec-box span {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .spec-box strong {
+      font-size: 17px;
+    }
+
+    .finance-box {
+      display: grid;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .finance-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .finance-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .finance-row span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .finance-row strong {
+      text-align: right;
+    }
+
+    .finance-row.total strong {
+      color: var(--primary-dark);
+      font-size: 24px;
+    }
+
+    .enquiry-form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .compare-card {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .compare-card h3 {
+      margin-bottom: 10px;
+    }
+
+    .compare-list {
+      display: grid;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .compare-list div {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .empty {
+      padding: 18px;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .message {
+      display: none;
+      padding: 12px;
+      border-radius: 8px;
+      background: #e7f5ee;
+      color: #175c3d;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .message.visible {
+      display: block;
+    }
+
+    @media (max-width: 1100px) {
+      .layout {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "showroom"
+          "catalog"
+          "compare"
+          "deal";
+      }
+
+      .deal-panel {
+        position: static;
+      }
+
+      .bike-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 820px) {
+      .app {
+        width: min(100% - 20px, 560px);
+        padding-top: 18px;
+      }
+
+      .topbar,
+      .showroom,
+      .filters,
+      .bike-grid,
+      .spec-grid,
+      .two-col,
+      .compare-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .section-heading {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .status-chip {
+        width: fit-content;
+      }
+
+      .hero-stage {
+        min-height: 230px;
+      }
+
+      .moto-visual {
+        width: 330px;
+        max-width: 90%;
+      }
+
+      .card-footer {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">M</div>
+        <div>
+          <p class="eyebrow">MotoVista</p>
+          <h1>Bike sales showroom</h1>
+        </div>
+      </div>
+      <div class="status-chip">Same day test rides</div>
+    </header>
+
+    <main class="layout">
+      <section class="panel showroom-panel">
+        <div class="showroom">
+          <div class="showroom-copy">
+            <p class="eyebrow">Premium inventory</p>
+            <h2 id="heroTitle">Find the right bike with live pricing</h2>
+            <p id="heroText">Browse verified bikes, compare specs, choose colors, calculate EMI, and book a test ride from one modern sales page.</p>
+            <div class="showroom-actions">
+              <button class="button primary" id="scrollCatalog" type="button">View bikes</button>
+              <button class="button ghost" id="scrollDeal" type="button">Calculate EMI</button>
+            </div>
+          </div>
+
+          <div class="hero-stage">
+            <div class="stage-lines"></div>
+            <div class="stage-badge">
+              <span id="stageLabel">Selected model</span>
+              <strong id="stagePrice">Rs 0</strong>
+            </div>
+            <div class="moto-visual" id="heroBike">
+              <div class="wheel back"></div>
+              <div class="wheel front"></div>
+              <div class="frame"></div>
+              <div class="fork"></div>
+              <div class="tail"></div>
+              <div class="tank"></div>
+              <div class="seat"></div>
+              <div class="handle"></div>
+              <div class="headlight"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel catalog-panel" id="catalogPanel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Catalog</p>
+            <h2>Available motorcycles</h2>
+          </div>
+          <span id="resultCount" class="count-pill">0 bikes</span>
+        </div>
+
+        <div class="filters">
+          <label>
+            Search
+            <input id="searchInput" type="search" placeholder="Search brand or model" />
+          </label>
+          <label>
+            Type
+            <select id="typeFilter">
+              <option value="All">All types</option>
+              <option value="Sport">Sport</option>
+              <option value="Cruiser">Cruiser</option>
+              <option value="Adventure">Adventure</option>
+              <option value="Electric">Electric</option>
+              <option value="Commuter">Commuter</option>
+            </select>
+          </label>
+          <label>
+            Budget
+            <select id="budgetFilter">
+              <option value="All">Any budget</option>
+              <option value="low">Under Rs 1.5L</option>
+              <option value="mid">Rs 1.5L - 3L</option>
+              <option value="high">Above Rs 3L</option>
+            </select>
+          </label>
+          <label>
+            Sort
+            <select id="sortFilter">
+              <option value="recommended">Recommended</option>
+              <option value="priceLow">Lowest price</option>
+              <option value="priceHigh">Highest price</option>
+              <option value="power">Most power</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="bikeGrid" class="bike-grid"></div>
+      </section>
+
+      <section class="panel compare-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Compare</p>
+            <h2>Shortlist details</h2>
+          </div>
+          <span id="shortlistCount" class="count-pill">0 saved</span>
+        </div>
+        <div id="compareGrid" class="compare-grid"></div>
+      </section>
+
+      <aside class="panel deal-panel" id="dealPanel">
+        <div class="deal-summary">
+          <div class="selected-title">
+            <p class="eyebrow">Selected bike</p>
+            <h2 id="selectedName">Select a bike</h2>
+            <p id="selectedDescription">Choose a model from the catalog to see specs, colors, price, EMI, and enquiry options.</p>
+          </div>
+
+          <label>
+            Color
+            <div id="colorRow" class="color-row"></div>
+          </label>
+
+          <div class="spec-grid">
+            <div class="spec-box"><span>Engine</span><strong id="engineSpec">-</strong></div>
+            <div class="spec-box"><span>Power</span><strong id="powerSpec">-</strong></div>
+            <div class="spec-box"><span>Mileage</span><strong id="mileageSpec">-</strong></div>
+            <div class="spec-box"><span>Stock</span><strong id="stockSpec">-</strong></div>
+          </div>
+
+          <div class="finance-box">
+            <label>
+              Down payment
+              <input id="downPayment" type="number" min="10000" step="1000" />
+            </label>
+            <div class="two-col">
+              <label>
+                Tenure
+                <select id="tenure">
+                  <option value="12">12 months</option>
+                  <option value="24">24 months</option>
+                  <option value="36" selected>36 months</option>
+                  <option value="48">48 months</option>
+                  <option value="60">60 months</option>
+                </select>
+              </label>
+              <label>
+                Interest
+                <select id="interest">
+                  <option value="8.5">8.5%</option>
+                  <option value="9.5" selected>9.5%</option>
+                  <option value="10.5">10.5%</option>
+                  <option value="11.5">11.5%</option>
+                </select>
+              </label>
+            </div>
+            <div class="finance-row"><span>Ex-showroom</span><strong id="exShowroom">Rs 0</strong></div>
+            <div class="finance-row"><span>Estimated on-road</span><strong id="onRoad">Rs 0</strong></div>
+            <div class="finance-row"><span>Loan amount</span><strong id="loanAmount">Rs 0</strong></div>
+            <div class="finance-row total"><span>Monthly EMI</span><strong id="emiValue">Rs 0</strong></div>
+          </div>
+
+          <form id="enquiryForm" class="enquiry-form">
+            <div class="two-col">
+              <label>
+                Name
+                <input id="buyerName" type="text" placeholder="Your name" required />
+              </label>
+              <label>
+                Phone
+                <input id="buyerPhone" type="tel" placeholder="10 digits" required />
+              </label>
+            </div>
+            <label>
+              City
+              <select id="buyerCity">
+                <option>Bengaluru</option>
+                <option>Hyderabad</option>
+                <option>Chennai</option>
+                <option>Mumbai</option>
+                <option>Pune</option>
+                <option>Delhi</option>
+              </select>
+            </label>
+            <button class="button primary" type="submit">Book test ride</button>
+          </form>
+          <div id="message" class="message"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const bikes = [
+      {
+        id: "moto1",
+        brand: "Yamaha",
+        model: "R15 V4",
+        type: "Sport",
+        price: 184900,
+        engine: "155cc",
+        power: 18.4,
+        mileage: "45 km/l",
+        rating: 4.8,
+        stock: "Ready",
+        colors: ["#165eb8", "#1f2a32", "#d65a43"],
+        description: "Sharp handling sport bike with premium fairing, assist clutch, and track-focused stance."
+      },
+      {
+        id: "moto2",
+        brand: "Royal Enfield",
+        model: "Classic 350",
+        type: "Cruiser",
+        price: 193080,
+        engine: "349cc",
+        power: 20.2,
+        mileage: "37 km/l",
+        rating: 4.7,
+        stock: "3 units",
+        colors: ["#25323a", "#6b7b52", "#b64d37"],
+        description: "Timeless cruiser with relaxed ergonomics, strong low-end torque, and refined highway comfort."
+      },
+      {
+        id: "moto3",
+        brand: "KTM",
+        model: "Duke 250",
+        type: "Sport",
+        price: 239000,
+        engine: "249cc",
+        power: 30.5,
+        mileage: "32 km/l",
+        rating: 4.9,
+        stock: "Ready",
+        colors: ["#f07f24", "#25323a", "#ffffff"],
+        description: "Aggressive street machine with lightweight chassis, quick acceleration, and sharp braking."
+      },
+      {
+        id: "moto4",
+        brand: "Ather",
+        model: "450 Apex",
+        type: "Electric",
+        price: 189000,
+        engine: "Electric",
+        power: 9.4,
+        mileage: "157 km range",
+        rating: 4.6,
+        stock: "2 units",
+        colors: ["#0f766e", "#a7d8dc", "#25323a"],
+        description: "Connected electric scooter with quick charging, clean acceleration, and low running cost."
+      },
+      {
+        id: "moto5",
+        brand: "Hero",
+        model: "Xpulse 200 4V",
+        type: "Adventure",
+        price: 147391,
+        engine: "199cc",
+        power: 18.9,
+        mileage: "40 km/l",
+        rating: 4.5,
+        stock: "Ready",
+        colors: ["#d65a43", "#e7a734", "#1f2a32"],
+        description: "Light adventure bike with long travel suspension, upright seating, and trail-ready control."
+      },
+      {
+        id: "moto6",
+        brand: "Honda",
+        model: "SP 125",
+        type: "Commuter",
+        price: 86474,
+        engine: "124cc",
+        power: 10.7,
+        mileage: "65 km/l",
+        rating: 4.4,
+        stock: "5 units",
+        colors: ["#1f2a32", "#b7282e", "#5c6b73"],
+        description: "Efficient daily commuter with smooth engine, refined ride quality, and excellent mileage."
+      }
+    ];
+
+    const state = {
+      selectedId: bikes[0].id,
+      selectedColor: bikes[0].colors[0],
+      saved: new Set([bikes[0].id]),
+      compared: new Set([bikes[0].id, bikes[1].id])
+    };
+
+    const el = {
+      heroTitle: document.getElementById("heroTitle"),
+      heroText: document.getElementById("heroText"),
+      stagePrice: document.getElementById("stagePrice"),
+      heroBike: document.getElementById("heroBike"),
+      scrollCatalog: document.getElementById("scrollCatalog"),
+      scrollDeal: document.getElementById("scrollDeal"),
+      searchInput: document.getElementById("searchInput"),
+      typeFilter: document.getElementById("typeFilter"),
+      budgetFilter: document.getElementById("budgetFilter"),
+      sortFilter: document.getElementById("sortFilter"),
+      resultCount: document.getElementById("resultCount"),
+      bikeGrid: document.getElementById("bikeGrid"),
+      selectedName: document.getElementById("selectedName"),
+      selectedDescription: document.getElementById("selectedDescription"),
+      colorRow: document.getElementById("colorRow"),
+      engineSpec: document.getElementById("engineSpec"),
+      powerSpec: document.getElementById("powerSpec"),
+      mileageSpec: document.getElementById("mileageSpec"),
+      stockSpec: document.getElementById("stockSpec"),
+      downPayment: document.getElementById("downPayment"),
+      tenure: document.getElementById("tenure"),
+      interest: document.getElementById("interest"),
+      exShowroom: document.getElementById("exShowroom"),
+      onRoad: document.getElementById("onRoad"),
+      loanAmount: document.getElementById("loanAmount"),
+      emiValue: document.getElementById("emiValue"),
+      enquiryForm: document.getElementById("enquiryForm"),
+      buyerName: document.getElementById("buyerName"),
+      buyerPhone: document.getElementById("buyerPhone"),
+      buyerCity: document.getElementById("buyerCity"),
+      shortlistCount: document.getElementById("shortlistCount"),
+      compareGrid: document.getElementById("compareGrid"),
+      message: document.getElementById("message")
+    };
+
+    function init() {
+      bindEvents();
+      render();
+    }
+
+    function bindEvents() {
+      [el.searchInput, el.typeFilter, el.budgetFilter, el.sortFilter].forEach((control) => {
+        control.addEventListener("input", renderCatalog);
+      });
+
+      [el.downPayment, el.tenure, el.interest].forEach((control) => {
+        control.addEventListener("input", renderFinance);
+      });
+
+      el.enquiryForm.addEventListener("submit", submitEnquiry);
+      el.scrollCatalog.addEventListener("click", () => document.getElementById("catalogPanel").scrollIntoView({ behavior: "smooth" }));
+      el.scrollDeal.addEventListener("click", () => document.getElementById("dealPanel").scrollIntoView({ behavior: "smooth" }));
+    }
+
+    function render() {
+      renderCatalog();
+      renderSelected();
+      renderCompare();
+    }
+
+    function getSelectedBike() {
+      return bikes.find((bike) => bike.id === state.selectedId) || bikes[0];
+    }
+
+    function getVisibleBikes() {
+      const query = el.searchInput.value.trim().toLowerCase();
+      const type = el.typeFilter.value;
+      const budget = el.budgetFilter.value;
+      const sort = el.sortFilter.value;
+
+      const filtered = bikes
+        .filter((bike) => type === "All" || bike.type === type)
+        .filter((bike) => !query || `${bike.brand} ${bike.model} ${bike.type}`.toLowerCase().includes(query))
+        .filter((bike) => {
+          if (budget === "low") return bike.price < 150000;
+          if (budget === "mid") return bike.price >= 150000 && bike.price <= 300000;
+          if (budget === "high") return bike.price > 300000;
+          return true;
+        });
+
+      if (sort === "priceLow") filtered.sort((a, b) => a.price - b.price);
+      if (sort === "priceHigh") filtered.sort((a, b) => b.price - a.price);
+      if (sort === "power") filtered.sort((a, b) => b.power - a.power);
+      if (sort === "recommended") filtered.sort((a, b) => b.rating - a.rating || a.price - b.price);
+
+      return filtered;
+    }
+
+    function renderCatalog() {
+      const visible = getVisibleBikes();
+      el.resultCount.textContent = `${visible.length} bike${visible.length === 1 ? "" : "s"}`;
+
+      if (!visible.length) {
+        el.bikeGrid.innerHTML = '<div class="empty">No bikes match the current filters. Try another type or budget range.</div>';
+        return;
+      }
+
+      el.bikeGrid.innerHTML = visible.map((bike) => `
+        <article class="bike-card${bike.id === state.selectedId ? " selected" : ""}" style="--mini-color:${bike.colors[0]}">
+          <div class="mini-stage">
+            <div class="mini-bike">
+              <div class="mini-wheel back"></div>
+              <div class="mini-wheel front"></div>
+              <div class="mini-frame"></div>
+              <div class="mini-tank"></div>
+              <div class="mini-seat"></div>
+              <div class="mini-handle"></div>
+            </div>
+          </div>
+          <div class="card-content">
+            <div class="title-row">
+              <h3>${bike.brand} ${bike.model}</h3>
+              <span class="rating">${bike.rating.toFixed(1)}</span>
+            </div>
+            <div class="tag-row">
+              <span class="tag">${bike.type}</span>
+              <span class="tag">${bike.engine}</span>
+              <span class="tag">${bike.stock}</span>
+            </div>
+            <div class="spec-line">
+              <span>${bike.power} PS</span>
+              <span>${bike.mileage}</span>
+            </div>
+            <div>
+              <div class="card-footer">
+                <div class="price">${money(bike.price)}<small>ex-showroom</small></div>
+                <button class="button secondary small" type="button" onclick="selectBike('${bike.id}')">View deal</button>
+              </div>
+              <div class="quick-actions">
+                <button class="icon-button${state.saved.has(bike.id) ? " active" : ""}" type="button" title="Save bike" onclick="toggleSaved('${bike.id}')">Save</button>
+                <button class="icon-button${state.compared.has(bike.id) ? " active" : ""}" type="button" title="Compare bike" onclick="toggleCompare('${bike.id}')">Compare</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function selectBike(id) {
+      const bike = bikes.find((item) => item.id === id);
+      state.selectedId = id;
+      state.selectedColor = bike.colors[0];
+      hideMessage();
+      renderSelected();
+      renderCatalog();
+    }
+
+    function renderSelected() {
+      const bike = getSelectedBike();
+      document.documentElement.style.setProperty("--bike-color", state.selectedColor);
+      el.heroTitle.textContent = `${bike.brand} ${bike.model}`;
+      el.heroText.textContent = bike.description;
+      el.stagePrice.textContent = money(bike.price);
+      el.heroBike.style.setProperty("--bike-color", state.selectedColor);
+      el.selectedName.textContent = `${bike.brand} ${bike.model}`;
+      el.selectedDescription.textContent = bike.description;
+      el.engineSpec.textContent = bike.engine;
+      el.powerSpec.textContent = `${bike.power} PS`;
+      el.mileageSpec.textContent = bike.mileage;
+      el.stockSpec.textContent = bike.stock;
+      el.colorRow.innerHTML = bike.colors.map((color) => `
+        <button class="swatch${color === state.selectedColor ? " active" : ""}" type="button" style="background:${color}" onclick="setColor('${color}')" aria-label="Select color"></button>
+      `).join("");
+
+      if (!el.downPayment.value) {
+        el.downPayment.value = Math.round(bike.price * 0.18 / 1000) * 1000;
+      }
+
+      renderFinance();
+    }
+
+    function setColor(color) {
+      state.selectedColor = color;
+      renderSelected();
+    }
+
+    function renderFinance() {
+      const bike = getSelectedBike();
+      const exShowroom = bike.price;
+      const onRoad = Math.round(exShowroom * 1.18 + 6500);
+      const downPayment = Math.min(Number(el.downPayment.value) || 0, onRoad - 10000);
+      const loan = Math.max(onRoad - downPayment, 0);
+      const months = Number(el.tenure.value);
+      const annualRate = Number(el.interest.value);
+      const monthlyRate = annualRate / 12 / 100;
+      const emi = monthlyRate
+        ? loan * monthlyRate * Math.pow(1 + monthlyRate, months) / (Math.pow(1 + monthlyRate, months) - 1)
+        : loan / months;
+
+      el.exShowroom.textContent = money(exShowroom);
+      el.onRoad.textContent = money(onRoad);
+      el.loanAmount.textContent = money(Math.round(loan));
+      el.emiValue.textContent = money(Math.round(emi));
+    }
+
+    function toggleSaved(id) {
+      if (state.saved.has(id)) state.saved.delete(id);
+      else state.saved.add(id);
+      renderCatalog();
+      renderCompare();
+    }
+
+    function toggleCompare(id) {
+      if (state.compared.has(id)) {
+        state.compared.delete(id);
+      } else {
+        if (state.compared.size >= 2) {
+          const first = state.compared.values().next().value;
+          state.compared.delete(first);
+        }
+        state.compared.add(id);
+      }
+      renderCatalog();
+      renderCompare();
+    }
+
+    function renderCompare() {
+      const savedCount = state.saved.size;
+      el.shortlistCount.textContent = `${savedCount} saved`;
+      const compareBikes = [...state.compared].map((id) => bikes.find((bike) => bike.id === id)).filter(Boolean);
+
+      if (!compareBikes.length) {
+        el.compareGrid.innerHTML = '<div class="empty">Use Compare on any bike card to build a quick spec view.</div>';
+        return;
+      }
+
+      el.compareGrid.innerHTML = compareBikes.map((bike) => `
+        <div class="compare-card">
+          <h3>${bike.brand} ${bike.model}</h3>
+          <div class="compare-list">
+            <div><span>Price</span><strong>${money(bike.price)}</strong></div>
+            <div><span>Type</span><strong>${bike.type}</strong></div>
+            <div><span>Engine</span><strong>${bike.engine}</strong></div>
+            <div><span>Power</span><strong>${bike.power} PS</strong></div>
+            <div><span>Mileage</span><strong>${bike.mileage}</strong></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function submitEnquiry(event) {
+      event.preventDefault();
+      const bike = getSelectedBike();
+      const name = el.buyerName.value.trim();
+      const phone = el.buyerPhone.value.trim();
+
+      if (!name || !phone) {
+        showMessage("Enter your name and phone number to book a test ride.");
+        return;
+      }
+
+      const leadId = `MV${Math.floor(100000 + Math.random() * 900000)}`;
+      showMessage(`Test ride booked. Lead ${leadId} for ${bike.brand} ${bike.model} in ${el.buyerCity.value}.`);
+      el.enquiryForm.reset();
+    }
+
+    function money(value) {
+      return `Rs ${Math.round(value).toLocaleString("en-IN")}`;
+    }
+
+    function showMessage(text) {
+      el.message.textContent = text;
+      el.message.classList.add("visible");
+    }
+
+    function hideMessage() {
+      el.message.classList.remove("visible");
+    }
+
+    window.selectBike = selectBike;
+    window.setColor = setColor;
+    window.toggleSaved = toggleSaved;
+    window.toggleCompare = toggleCompare;
+    init();
+  </script>
+</body>
+</html>
